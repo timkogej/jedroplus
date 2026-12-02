@@ -200,6 +200,10 @@
     },
     "pendingBody": "Inviata il {date}. La avviseremo quando il numero sarà pronto, di solito in pochi giorni.",
     "activeBody": "L'assistente risponde al {number}.",
-    "rejected": "La richiesta precedente non è andata a buon fine: {reason}"
+    "rejected": "La richiesta precedente non è andata a buon fine: {reason}",
+    "otherCountry": "Un numero in {country}: il fornitore richiede un indirizzo aziendale in quel paese.",
+    "addressPlaceholder": "Via e numero civico, CAP e città",
+    "addressInvalid": "Inserisci un indirizzo con via, numero civico e città.",
+    "vatInvalid": "La partita IVA non è in un formato valido. Esempio: IT12345678901."
   }
 }

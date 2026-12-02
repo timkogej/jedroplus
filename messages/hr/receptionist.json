@@ -200,6 +200,10 @@
     },
     "pendingBody": "Poslano {date}. Javit ćemo vam kad broj bude spreman, obično za nekoliko dana.",
     "activeBody": "Asistentica se javlja na {number}.",
-    "rejected": "Prethodni zahtjev nije uspio: {reason}"
+    "rejected": "Prethodni zahtjev nije uspio: {reason}",
+    "otherCountry": "Broj u zemlji {country}: pružatelj za njega traži adresu tvrtke u toj zemlji.",
+    "addressPlaceholder": "Ulica i kućni broj, poštanski broj i mjesto",
+    "addressInvalid": "Upišite adresu s ulicom, kućnim brojem i mjestom.",
+    "vatInvalid": "Porezni broj nije u ispravnom obliku. Primjer: HR12345678901."
   }
 }

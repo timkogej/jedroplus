@@ -17,6 +17,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireOwnerOrAdmin } from '@/lib/auth/ownerAccess';
 import { normalizePhone } from '@/lib/phone';
+import { isPlausibleAddress, isPlausibleVat } from '@/lib/numberRequestCheck';
 
 const N8N_INQUIRY_WEBHOOK = 'https://n8n.jedroplus.com/webhook/enterprise-inquiry';
 const N8N_API_KEY = process.env.N8N_WEBHOOK_API_KEY;
@@ -102,6 +103,20 @@ export async function POST(request: NextRequest) {
   const currentPhone = body.current_phone ? normalizePhone(body.current_phone, body.country) : '';
   if (body.mode === 'forward' && !/^\+[1-9][0-9]{6,14}$/.test(currentPhone)) {
     return NextResponse.json({ ok: false, error: 'invalid_phone' }, { status: 400 });
+  }
+  if (!isPlausibleAddress(body.company_address)) {
+    return NextResponse.json({ ok: false, error: 'invalid_address' }, { status: 400 });
+  }
+  if (body.vat_number) {
+    const { data: profile } = await access.admin
+      .from('Podatki podjetij')
+      .select('country_code')
+      .eq('ID Podjetja', access.textId)
+      .maybeSingle();
+    const companyCountry = (profile as { country_code?: string | null } | null)?.country_code ?? null;
+    if (!isPlausibleVat(body.vat_number, [companyCountry, body.country])) {
+      return NextResponse.json({ ok: false, error: 'invalid_vat' }, { status: 400 });
+    }
   }
 
   // One open request at a time.

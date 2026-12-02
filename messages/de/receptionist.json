@@ -200,6 +200,10 @@
     },
     "pendingBody": "Gesendet am {date}. Wir melden uns, sobald die Nummer bereit ist, meist innerhalb weniger Tage.",
     "activeBody": "Die Assistentin meldet sich unter {number}.",
-    "rejected": "Die letzte Anfrage war nicht erfolgreich: {reason}"
+    "rejected": "Die letzte Anfrage war nicht erfolgreich: {reason}",
+    "otherCountry": "Eine Nummer in {country}: Der Anbieter verlangt dafür eine Firmenadresse in diesem Land.",
+    "addressPlaceholder": "Straße und Hausnummer, PLZ und Ort",
+    "addressInvalid": "Geben Sie eine Adresse mit Straße, Hausnummer und Ort ein.",
+    "vatInvalid": "Die UID-Nummer hat kein gültiges Format. Beispiel: ATU12345678."
   }
 }
