@@ -200,6 +200,10 @@
     },
     "pendingBody": "Oddano {date}. Obvestili vas bomo, ko bo številka pripravljena, običajno v nekaj dneh.",
     "activeBody": "Asistentka se oglaša na {number}.",
-    "rejected": "Prejšnja zahteva ni uspela: {reason}"
+    "rejected": "Prejšnja zahteva ni uspela: {reason}",
+    "otherCountry": "Za številko v drugi državi ponudnik zahteva naslov podjetja v tej državi.",
+    "addressPlaceholder": "Ulica in hišna številka, poštna številka in kraj",
+    "addressInvalid": "Vpišite naslov z ulico, hišno številko in krajem.",
+    "vatInvalid": "Davčna številka ni v pravilni obliki. Primer: SI12345678."
   }
 }

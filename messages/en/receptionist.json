@@ -200,6 +200,10 @@
     },
     "pendingBody": "Sent on {date}. We'll let you know when the number is ready, usually within a few days.",
     "activeBody": "The assistant answers on {number}.",
-    "rejected": "The previous request didn't go through: {reason}"
+    "rejected": "The previous request didn't go through: {reason}",
+    "otherCountry": "A number in {country}: the provider needs a company address in that country.",
+    "addressPlaceholder": "Street and number, postcode and town",
+    "addressInvalid": "Enter an address with street, house number and town.",
+    "vatInvalid": "This VAT number isn't in a valid format. Example: SI12345678."
   }
 }

@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { CheckCircle, Clock, PhoneCall, Warning } from '@phosphor-icons/react';
 import { Input, Select, SettingRow, SettingsSection, Switch, Textarea } from '@/components/settings';
 import { phonePlaceholder } from '@/lib/phone';
+import { isPlausibleAddress, isPlausibleVat } from '@/lib/numberRequestCheck';
 
 type Status = 'submitted' | 'ordered' | 'active' | 'rejected';
 
@@ -40,6 +41,9 @@ export function NumberRequestCard() {
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
+  // Shown after the first send attempt, not while typing.
+  const [checked, setChecked] = useState(false);
+  const [companyCountry, setCompanyCountry] = useState<string | null>(null);
   const [form, setForm] = useState({
     country: 'SI',
     area: '',
@@ -60,6 +64,7 @@ export function NumberRequestCard() {
       setState({ has_number: Boolean(data.has_number), request: data.request });
       const p: Prefill | undefined = data.prefill;
       if (p) {
+        setCompanyCountry(p.country ? p.country.toUpperCase() : null);
         setForm((f) => ({
           ...f,
           country: (COUNTRIES as readonly string[]).includes(p.country) ? p.country : 'SI',
@@ -80,7 +85,12 @@ export function NumberRequestCard() {
 
   if (!state || state.has_number) return null;
 
+  const addressOk = isPlausibleAddress(form.company_address);
+  const vatOk = isPlausibleVat(form.vat_number, [companyCountry, form.country]);
+
   const submit = async () => {
+    setChecked(true);
+    if (!addressOk || !vatOk) return;
     setSending(true);
     setPhoneError(false);
     try {
@@ -96,6 +106,9 @@ export function NumberRequestCard() {
         toast.success(t('sent'));
       } else if (data.error === 'invalid_phone') {
         setPhoneError(true);
+      } else if (data.error === 'invalid_address' || data.error === 'invalid_vat') {
+        // The form checks the same; the server is the last word.
+        toast.error(t(data.error === 'invalid_address' ? 'addressInvalid' : 'vatInvalid'));
       } else {
         toast.error(t(data.error === 'already_requested' ? 'alreadyRequested' : 'error'));
       }
@@ -162,7 +175,14 @@ export function NumberRequestCard() {
 
   return (
     <SettingsSection title={t('title')} description={t('formDesc')}>
-      <SettingRow label={t('country')}>
+      <SettingRow
+        label={t('country')}
+        description={
+          companyCountry && form.country !== companyCountry
+            ? t('otherCountry', { country: t(`countries.${form.country}`) })
+            : undefined
+        }
+      >
         <Select
           value={form.country}
           onChange={(value) => set('country', value)}
@@ -212,11 +232,26 @@ export function NumberRequestCard() {
       <SettingRow label={t('companyName')}>
         <Input maxLength={200} value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
       </SettingRow>
-      <SettingRow label={t('companyAddress')} description={t('companyAddressDesc')}>
-        <Input maxLength={300} value={form.company_address} onChange={(e) => set('company_address', e.target.value)} />
+      <SettingRow
+        label={t('companyAddress')}
+        description={t('companyAddressDesc')}
+        error={checked && !addressOk ? t('addressInvalid') : undefined}
+      >
+        <Input
+          maxLength={300}
+          placeholder={t('addressPlaceholder')}
+          error={checked && !addressOk}
+          value={form.company_address}
+          onChange={(e) => set('company_address', e.target.value)}
+        />
       </SettingRow>
-      <SettingRow label={t('vat')}>
-        <Input maxLength={40} value={form.vat_number} onChange={(e) => set('vat_number', e.target.value)} />
+      <SettingRow label={t('vat')} error={checked && !vatOk ? t('vatInvalid') : undefined}>
+        <Input
+          maxLength={40}
+          error={checked && !vatOk}
+          value={form.vat_number}
+          onChange={(e) => set('vat_number', e.target.value)}
+        />
       </SettingRow>
       <SettingRow label={t('note')} fullWidth>
         <Textarea rows={2} maxLength={1000} value={form.note} onChange={(e) => set('note', e.target.value)} />
