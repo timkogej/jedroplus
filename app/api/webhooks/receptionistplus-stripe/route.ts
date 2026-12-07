@@ -158,7 +158,7 @@ async function handleSubscriptionChanged(sub: Stripe.Subscription) {
   }
 
   const item = sub.items?.data?.[0];
-  const pack = packForMonthlyPriceId(priceIdOf(item?.price)) ?? sub.metadata?.pack ?? 'zagon';
+  const pack = packForMonthlyPriceId(priceIdOf(item?.price)) ?? sub.metadata?.pack ?? 'start';
   const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
 
   const admin = adminClient();

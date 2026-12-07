@@ -7,10 +7,10 @@
 import { useState } from 'react';
 import { useCompany } from '@/app/company-context';
 
-const PACKS: { key: 'zagon' | 'standard' | 'profi'; label: string; credits: number; price: string }[] = [
-  { key: 'zagon', label: 'Zagon', credits: 100, price: '15 €' },
-  { key: 'standard', label: 'Standard', credits: 300, price: '39 €' },
-  { key: 'profi', label: 'Profi', credits: 750, price: '89 €' },
+const PACKS: { key: 'start' | 'standard' | 'pro'; label: string; credits: number; price: string }[] = [
+  { key: 'start', label: 'Start', credits: 100, price: '14,90 €' },
+  { key: 'standard', label: 'Standard', credits: 300, price: '39,90 €' },
+  { key: 'pro', label: 'Pro', credits: 750, price: '89,90 €' },
 ];
 
 export default function ReceptionistPlusTestPage() {

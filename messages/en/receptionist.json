@@ -135,9 +135,9 @@
     "transactionsTitle": "Recent transactions",
     "noTransactions": "No transactions yet.",
     "packs": {
-      "zagon": "Starter",
+      "start": "Start",
       "standard": "Standard",
-      "profi": "Pro"
+      "pro": "Pro"
     },
     "tx": {
       "purchase": "Purchase {sign}{amount} credits",

@@ -998,10 +998,10 @@ export interface CreditTransaction {
 
 // Keep in sync with lib/receptionistPlusStripe.ts and the Stripe prices (EUR).
 // The same amount is charged monthly (package) or once (top-up).
-const PACKS: { key: 'zagon' | 'standard' | 'profi'; credits: number; priceEur: number }[] = [
-  { key: 'zagon', credits: 100, priceEur: 15 },
-  { key: 'standard', credits: 300, priceEur: 39 },
-  { key: 'profi', credits: 750, priceEur: 89 },
+const PACKS: { key: 'start' | 'standard' | 'pro'; credits: number; priceEur: number }[] = [
+  { key: 'start', credits: 100, priceEur: 14.9 },
+  { key: 'standard', credits: 300, priceEur: 39.9 },
+  { key: 'pro', credits: 750, priceEur: 89.9 },
 ];
 
 const TX_TYPES = ['purchase', 'subscription', 'deduction', 'trial_grant', 'adjustment'];
@@ -1190,7 +1190,7 @@ export function KreditiTab() {
                     {t('amount', { amount: pack.credits })}
                   </span>
                   <span className="tnum text-sm font-semibold text-gray-900 sm:mt-1.5">
-                    {buyingPack === `topup:${pack.key}` ? t('loading') : formatMoney(pack.priceEur, locale, { whole: true })}
+                    {buyingPack === `topup:${pack.key}` ? t('loading') : formatMoney(pack.priceEur, locale)}
                   </span>
                 </button>
               ))}
@@ -1217,7 +1217,7 @@ export function KreditiTab() {
                 <span className="tnum text-sm font-semibold text-gray-900 sm:mt-1.5">
                   {buyingPack === `monthly:${pack.key}`
                     ? t('loading')
-                    : t('pricePerMonth', { price: formatMoney(pack.priceEur, locale, { whole: true }) })}
+                    : t('pricePerMonth', { price: formatMoney(pack.priceEur, locale) })}
                 </span>
               </button>
             ))}

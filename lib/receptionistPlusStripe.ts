@@ -14,7 +14,7 @@ export const stripe = new Stripe(secretKey ?? '', {
   apiVersion: '2026-07-29.dahlia',
 });
 
-export type ReceptionistPlusPackKey = 'zagon' | 'standard' | 'profi';
+export type ReceptionistPlusPackKey = 'start' | 'standard' | 'pro';
 
 export const RECEPTIONISTPLUS_PACKS: Record<
   ReceptionistPlusPackKey,
@@ -27,11 +27,12 @@ export const RECEPTIONISTPLUS_PACKS: Record<
     monthlyPriceId: string | undefined;
   }
 > = {
-  zagon: {
-    label: 'Zagon',
+  start: {
+    label: 'Start',
     credits: 100,
-    priceId: process.env.STRIPE_RECEPTIONISTPLUS_ZAGON_PRICE_ID,
-    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_ZAGON_MONTHLY_PRICE_ID,
+    // Old one-off env name (Zagon) kept as a fallback until it's renamed in Vercel.
+    priceId: process.env.STRIPE_RECEPTIONISTPLUS_START_PRICE_ID ?? process.env.STRIPE_RECEPTIONISTPLUS_ZAGON_PRICE_ID,
+    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_START_MONTHLY_PRICE_ID,
   },
   standard: {
     label: 'Standard',
@@ -39,11 +40,12 @@ export const RECEPTIONISTPLUS_PACKS: Record<
     priceId: process.env.STRIPE_RECEPTIONISTPLUS_STANDARD_PRICE_ID,
     monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_STANDARD_MONTHLY_PRICE_ID,
   },
-  profi: {
-    label: 'Profi',
+  pro: {
+    label: 'Pro',
     credits: 750,
-    priceId: process.env.STRIPE_RECEPTIONISTPLUS_PROFI_PRICE_ID,
-    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_PROFI_MONTHLY_PRICE_ID,
+    // Old one-off env name (Profi) kept as a fallback until it's renamed in Vercel.
+    priceId: process.env.STRIPE_RECEPTIONISTPLUS_PRO_PRICE_ID ?? process.env.STRIPE_RECEPTIONISTPLUS_PROFI_PRICE_ID,
+    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_PRO_MONTHLY_PRICE_ID,
   },
 };
 

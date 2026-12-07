@@ -1,4 +1,4 @@
--- Receptionist+ monthly packages (Zagon / Standard / Profi as a Stripe
+-- Receptionist+ monthly packages (Start / Standard / Pro as a Stripe
 -- subscription instead of one-off credit packs).
 --
 -- receptionist_subscriptions: one row per company, kept in sync by the
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS receptionist_subscriptions (
     company_slug text PRIMARY KEY,
     stripe_customer_id text NOT NULL,
     stripe_subscription_id text NOT NULL UNIQUE,
-    pack text NOT NULL,                       -- zagon | standard | profi
+    pack text NOT NULL,                       -- start | standard | pro
     status text NOT NULL,                     -- Stripe subscription status
     current_period_end timestamptz,
     cancel_at_period_end boolean NOT NULL DEFAULT false,

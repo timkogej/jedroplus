@@ -135,9 +135,9 @@
     "transactionsTitle": "Nedavne transakcije",
     "noTransactions": "Još nema transakcija.",
     "packs": {
-      "zagon": "Početni",
+      "start": "Start",
       "standard": "Standard",
-      "profi": "Profi"
+      "pro": "Pro"
     },
     "tx": {
       "purchase": "Kupnja {sign}{amount} kredita",
