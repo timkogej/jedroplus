@@ -144,10 +144,26 @@
       "deduction": "Klic {sign}{amount} kreditov",
       "trial_grant": "Brezplačna preizkusna doba {sign}{amount} kreditov",
       "adjustment": "Prilagoditev {sign}{amount} kreditov",
-      "other": "{type} {sign}{amount} kreditov"
+      "other": "{type} {sign}{amount} kreditov",
+      "subscription": "Mesečni paket {sign}{amount} kreditov"
     },
     "checkoutSuccess": "Plačilo je uspelo. Krediti bodo dodani v nekaj trenutkih.",
-    "checkoutCanceled": "Plačilo je bilo preklicano."
+    "checkoutCanceled": "Plačilo je bilo preklicano.",
+    "monthlyTitle": "Mesečni paket",
+    "monthlyNote": "Minute se dodajo ob vsakem mesečnem plačilu. Neporabljene minute ostanejo. Paket lahko kadar koli zamenjate ali prekličete.",
+    "perMonth": "{amount} minut na mesec",
+    "pricePerMonth": "{price}/mes",
+    "topupTitle": "Dokupi minute",
+    "topupNote": "Enkratni nakup, če vam v tem mesecu zmanjka minut.",
+    "alreadySubscribed": "Mesečni paket že imate.",
+    "portalError": "Upravljanja naročnine ni bilo mogoče odpreti. Poskusite znova.",
+    "subscription": {
+      "title": "Vaš mesečni paket",
+      "renewsOn": "Naslednje plačilo {date}",
+      "endsOn": "Preklicano, velja do {date}",
+      "pastDue": "Plačilo ni uspelo. Posodobite kartico.",
+      "manage": "Upravljaj naročnino"
+    }
   },
   "notActivated": {
     "title": "ReceptionistPlus ni aktiviran",

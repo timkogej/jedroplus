@@ -144,10 +144,26 @@
       "deduction": "Chiamata {sign}{amount} crediti",
       "trial_grant": "Prova gratuita {sign}{amount} crediti",
       "adjustment": "Rettifica {sign}{amount} crediti",
-      "other": "{type} {sign}{amount} crediti"
+      "other": "{type} {sign}{amount} crediti",
+      "subscription": "Pacchetto mensile {sign}{amount} crediti"
     },
     "checkoutSuccess": "Pagamento riuscito. I crediti saranno aggiunti tra pochi istanti.",
-    "checkoutCanceled": "Il pagamento è stato annullato."
+    "checkoutCanceled": "Il pagamento è stato annullato.",
+    "monthlyTitle": "Pacchetto mensile",
+    "monthlyNote": "I minuti vengono aggiunti a ogni pagamento mensile. I minuti non usati restano. Puoi cambiare o annullare in qualsiasi momento.",
+    "perMonth": "{amount} minuti al mese",
+    "pricePerMonth": "{price}/mese",
+    "topupTitle": "Acquista minuti extra",
+    "topupNote": "Acquisto una tantum se questo mese finisci i minuti.",
+    "alreadySubscribed": "Hai già un pacchetto mensile.",
+    "portalError": "Impossibile aprire la gestione dell'abbonamento. Riprova.",
+    "subscription": {
+      "title": "Il tuo pacchetto mensile",
+      "renewsOn": "Prossimo pagamento il {date}",
+      "endsOn": "Annullato, valido fino al {date}",
+      "pastDue": "Pagamento non riuscito. Aggiorna la carta.",
+      "manage": "Gestisci abbonamento"
+    }
   },
   "notActivated": {
     "title": "ReceptionistPlus non è attivo",

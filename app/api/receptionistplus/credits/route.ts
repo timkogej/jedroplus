@@ -40,7 +40,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Company slug ni najden' }, { status: 400 });
   }
 
-  const [{ data: balanceRow, error: balanceError }, { data: transactions, error: txError }] = await Promise.all([
+  const [
+    { data: balanceRow, error: balanceError },
+    { data: transactions, error: txError },
+    { data: subscription },
+  ] = await Promise.all([
     admin.from('receptionist_credits').select('balance_credits').eq('company_slug', companySlug).maybeSingle(),
     admin
       .from('receptionist_credit_transactions')
@@ -48,6 +52,11 @@ export async function GET(request: NextRequest) {
       .eq('company_slug', companySlug)
       .order('created_at', { ascending: false })
       .limit(RECENT_LIMIT),
+    admin
+      .from('receptionist_subscriptions')
+      .select('pack, status, current_period_end, cancel_at_period_end')
+      .eq('company_slug', companySlug)
+      .maybeSingle(),
   ]);
 
   if (balanceError || txError) {
@@ -59,5 +68,7 @@ export async function GET(request: NextRequest) {
     companyUuid,
     balance: Number(balanceRow?.balance_credits ?? 0),
     transactions: transactions ?? [],
+    // Monthly package, or null (also when the table doesn't exist yet).
+    subscription: subscription ?? null,
   });
 }
