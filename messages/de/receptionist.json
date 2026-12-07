@@ -135,19 +135,35 @@
     "transactionsTitle": "Letzte Transaktionen",
     "noTransactions": "Noch keine Transaktionen.",
     "packs": {
-      "zagon": "Starter",
+      "start": "Start",
       "standard": "Standard",
-      "profi": "Profi"
+      "pro": "Pro"
     },
     "tx": {
       "purchase": "Kauf {sign}{amount} Credits",
       "deduction": "Anruf {sign}{amount} Credits",
       "trial_grant": "Kostenlose Testphase {sign}{amount} Credits",
       "adjustment": "Korrektur {sign}{amount} Credits",
-      "other": "{type} {sign}{amount} Credits"
+      "other": "{type} {sign}{amount} Credits",
+      "subscription": "Monatspaket {sign}{amount} Credits"
     },
     "checkoutSuccess": "Zahlung erfolgreich. Die Credits werden in Kürze gutgeschrieben.",
-    "checkoutCanceled": "Die Zahlung wurde abgebrochen."
+    "checkoutCanceled": "Die Zahlung wurde abgebrochen.",
+    "monthlyTitle": "Monatspaket",
+    "monthlyNote": "Minuten werden mit jeder monatlichen Zahlung gutgeschrieben. Nicht genutzte Minuten bleiben erhalten. Sie können jederzeit wechseln oder kündigen.",
+    "perMonth": "{amount} Minuten pro Monat",
+    "pricePerMonth": "{price}/Monat",
+    "topupTitle": "Minuten nachkaufen",
+    "topupNote": "Einmaliger Kauf, falls Ihnen diesen Monat die Minuten ausgehen.",
+    "alreadySubscribed": "Sie haben bereits ein Monatspaket.",
+    "portalError": "Die Abo-Verwaltung konnte nicht geöffnet werden. Bitte erneut versuchen.",
+    "subscription": {
+      "title": "Ihr Monatspaket",
+      "renewsOn": "Nächste Zahlung am {date}",
+      "endsOn": "Gekündigt, gültig bis {date}",
+      "pastDue": "Zahlung fehlgeschlagen. Bitte Karte aktualisieren.",
+      "manage": "Abo verwalten"
+    }
   },
   "notActivated": {
     "title": "ReceptionistPlus ist nicht aktiviert",

@@ -997,13 +997,25 @@ export interface CreditTransaction {
 }
 
 // Keep in sync with lib/receptionistPlusStripe.ts and the Stripe prices (EUR).
-const PACKS: { key: 'zagon' | 'standard' | 'profi'; credits: number; priceEur: number }[] = [
-  { key: 'zagon', credits: 100, priceEur: 15 },
-  { key: 'standard', credits: 300, priceEur: 39 },
-  { key: 'profi', credits: 750, priceEur: 89 },
+// The same amount is charged monthly (package) or once (top-up).
+const PACKS: { key: 'start' | 'standard' | 'pro'; credits: number; priceEur: number }[] = [
+  { key: 'start', credits: 100, priceEur: 14.9 },
+  { key: 'standard', credits: 300, priceEur: 39.9 },
+  { key: 'pro', credits: 750, priceEur: 89.9 },
 ];
 
-const TX_TYPES = ['purchase', 'deduction', 'trial_grant', 'adjustment'];
+const TX_TYPES = ['purchase', 'subscription', 'deduction', 'trial_grant', 'adjustment'];
+
+type PackKey = (typeof PACKS)[number]['key'];
+
+export interface ReceptionistSubscription {
+  pack: PackKey;
+  status: string;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+}
+
+const ACTIVE_STATUSES = ['active', 'trialing', 'past_due'];
 
 export function KreditiTab() {
   const t = useTranslations('receptionist.credits');
@@ -1016,6 +1028,8 @@ export function KreditiTab() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
   const [buyingPack, setBuyingPack] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<ReceptionistSubscription | null>(null);
+  const [openingPortal, setOpeningPortal] = useState(false);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -1026,6 +1040,7 @@ export function KreditiTab() {
       if (!data.ok) throw new Error(data.error ?? 'load_failed');
       setBalance(data.balance);
       setTransactions(data.transactions);
+      setSubscription(data.subscription ?? null);
     } catch (e) {
       console.error('[ReceptionistPlus] load credits error:', e);
       setError(true);
@@ -1038,16 +1053,22 @@ export function KreditiTab() {
     load();
   }, [load]);
 
-  const buy = useCallback(async (pack: string) => {
+  const buy = useCallback(async (pack: PackKey, kind: 'monthly' | 'topup') => {
     if (!companyUuid) return;
-    setBuyingPack(pack);
+    setBuyingPack(`${kind}:${pack}`);
     try {
       const res = await fetch('/api/receptionistplus/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ company_id: companyUuid, pack, locale }),
+        body: JSON.stringify({ company_id: companyUuid, pack, kind, locale }),
       });
       const data = await res.json();
+      if (data.error === 'already_subscribed') {
+        toast.error(t('alreadySubscribed'));
+        setBuyingPack(null);
+        load();
+        return;
+      }
       if (!data.ok || !data.checkout_url) throw new Error(data.error ?? 'checkout_failed');
       window.location.href = data.checkout_url;
     } catch (e) {
@@ -1055,7 +1076,41 @@ export function KreditiTab() {
       toast.error(t('checkoutError'));
       setBuyingPack(null);
     }
-  }, [companyUuid, locale, t]);
+  }, [companyUuid, locale, t, load]);
+
+  const openPortal = useCallback(async () => {
+    setOpeningPortal(true);
+    try {
+      const res = await fetch('/api/receptionistplus/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale }),
+      });
+      const data = await res.json();
+      if (!data.ok || !data.url) throw new Error(data.error ?? 'portal_failed');
+      window.location.href = data.url;
+    } catch (e) {
+      console.error('[ReceptionistPlus] portal error:', e);
+      toast.error(t('portalError'));
+      setOpeningPortal(false);
+    }
+  }, [locale, t]);
+
+  const hasMonthly = !!subscription && ACTIVE_STATUSES.includes(subscription.status);
+  const periodEnd = subscription?.current_period_end
+    ? new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(
+        new Date(subscription.current_period_end)
+      )
+    : null;
+  const subscriptionStatus = !subscription
+    ? null
+    : subscription.status === 'past_due'
+      ? t('subscription.pastDue')
+      : subscription.cancel_at_period_end
+        ? t('subscription.endsOn', { date: periodEnd ?? '' })
+        : periodEnd
+          ? t('subscription.renewsOn', { date: periodEnd })
+          : null;
 
   const transactionLabel = (tx: CreditTransaction) => {
     const amount = Math.abs(tx.delta_credits).toFixed(2).replace(/\.00$/, '');
@@ -1088,28 +1143,87 @@ export function KreditiTab() {
         </p>
       </motion.div>
 
-      {/* Packs */}
-      <SettingsSection title={t('buyTitle')}>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {PACKS.map((pack) => (
-            <button
-              key={pack.key}
-              type="button"
-              onClick={() => buy(pack.key)}
-              disabled={!companyUuid || buyingPack !== null}
-              className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 px-4 py-3 text-left transition-colors hover:border-[#6D5EF7] hover:bg-[#6D5EF7]/5 disabled:opacity-50 sm:flex-col sm:items-start sm:gap-0.5"
-            >
-              <span>
-                <span className="block text-sm font-semibold text-gray-900">{t(`packs.${pack.key}`)}</span>
-                <span className="tnum block text-[13px] text-gray-500">{t('amount', { amount: pack.credits })}</span>
-              </span>
-              <span className="tnum text-sm font-semibold text-gray-900 sm:mt-1.5">
-                {buyingPack === pack.key ? t('loading') : formatMoney(pack.priceEur, locale, { whole: true })}
-              </span>
-            </button>
-          ))}
-        </div>
-      </SettingsSection>
+      {hasMonthly && subscription ? (
+        <>
+          {/* Current monthly package */}
+          <SettingsSection title={t('subscription.title')}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-gray-900">
+                  {t(`packs.${subscription.pack}`)}
+                  <span className="tnum ml-2 font-normal text-gray-500">
+                    {t('perMonth', { amount: PACKS.find((p) => p.key === subscription.pack)?.credits ?? 0 })}
+                  </span>
+                </p>
+                {subscriptionStatus && (
+                  <p
+                    className={`text-[13px] ${subscription.status === 'past_due' ? 'text-red-600' : 'text-gray-500'}`}
+                  >
+                    {subscriptionStatus}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={openPortal}
+                disabled={openingPortal}
+                className="rounded-[10px] border border-gray-200 px-4 py-2 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-50 disabled:opacity-50"
+              >
+                {openingPortal ? t('loading') : t('subscription.manage')}
+              </button>
+            </div>
+          </SettingsSection>
+
+          {/* One-off top-up for a month with more calls */}
+          <SettingsSection title={t('topupTitle')}>
+            <p className="-mt-1 mb-3 text-[13px] text-gray-500">{t('topupNote')}</p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {PACKS.map((pack) => (
+                <button
+                  key={pack.key}
+                  type="button"
+                  onClick={() => buy(pack.key, 'topup')}
+                  disabled={!companyUuid || buyingPack !== null}
+                  className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 px-4 py-3 text-left transition-colors hover:border-[#6D5EF7] hover:bg-[#6D5EF7]/5 disabled:opacity-50 sm:flex-col sm:items-start sm:gap-0.5"
+                >
+                  <span className="tnum block text-sm font-semibold text-gray-900">
+                    {t('amount', { amount: pack.credits })}
+                  </span>
+                  <span className="tnum text-sm font-semibold text-gray-900 sm:mt-1.5">
+                    {buyingPack === `topup:${pack.key}` ? t('loading') : formatMoney(pack.priceEur, locale)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </SettingsSection>
+        </>
+      ) : (
+        /* Monthly packages */
+        <SettingsSection title={t('monthlyTitle')}>
+          <p className="-mt-1 mb-3 text-[13px] text-gray-500">{t('monthlyNote')}</p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {PACKS.map((pack) => (
+              <button
+                key={pack.key}
+                type="button"
+                onClick={() => buy(pack.key, 'monthly')}
+                disabled={!companyUuid || buyingPack !== null}
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 px-4 py-3 text-left transition-colors hover:border-[#6D5EF7] hover:bg-[#6D5EF7]/5 disabled:opacity-50 sm:flex-col sm:items-start sm:gap-0.5"
+              >
+                <span>
+                  <span className="block text-sm font-semibold text-gray-900">{t(`packs.${pack.key}`)}</span>
+                  <span className="tnum block text-[13px] text-gray-500">{t('perMonth', { amount: pack.credits })}</span>
+                </span>
+                <span className="tnum text-sm font-semibold text-gray-900 sm:mt-1.5">
+                  {buyingPack === `monthly:${pack.key}`
+                    ? t('loading')
+                    : t('pricePerMonth', { price: formatMoney(pack.priceEur, locale) })}
+                </span>
+              </button>
+            ))}
+          </div>
+        </SettingsSection>
+      )}
 
       {/* Recent transactions */}
       <SettingsSection title={t('transactionsTitle')}>

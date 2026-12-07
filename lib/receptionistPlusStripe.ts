@@ -1,9 +1,10 @@
 // lib/receptionistPlusStripe.ts
 //
-// Stripe client + credit pack config for ReceptionistPlus one-time credit
-// purchases. Deliberately separate from the subscription/plans Stripe flow
-// (which is handled entirely by n8n) and from POS — this is a standalone
-// one-time-payment product line.
+// Stripe client + pack config for ReceptionistPlus. Each pack is sold as a
+// monthly subscription (minutes added on every paid invoice) and, for
+// subscribers who run out mid-month, as a one-off top-up. Deliberately
+// separate from the Jedro+ plans Stripe flow (handled entirely by n8n) and
+// from POS.
 
 import Stripe from 'stripe';
 
@@ -13,26 +14,38 @@ export const stripe = new Stripe(secretKey ?? '', {
   apiVersion: '2026-07-29.dahlia',
 });
 
-export type ReceptionistPlusPackKey = 'zagon' | 'standard' | 'profi';
+export type ReceptionistPlusPackKey = 'start' | 'standard' | 'pro';
 
 export const RECEPTIONISTPLUS_PACKS: Record<
   ReceptionistPlusPackKey,
-  { label: string; credits: number; priceId: string | undefined }
+  {
+    label: string;
+    credits: number;
+    /** One-off top-up price. */
+    priceId: string | undefined;
+    /** Recurring monthly price (same amount as the top-up). */
+    monthlyPriceId: string | undefined;
+  }
 > = {
-  zagon: {
-    label: 'Zagon',
+  start: {
+    label: 'Start',
     credits: 100,
-    priceId: process.env.STRIPE_RECEPTIONISTPLUS_ZAGON_PRICE_ID,
+    // Old one-off env name (Zagon) kept as a fallback until it's renamed in Vercel.
+    priceId: process.env.STRIPE_RECEPTIONISTPLUS_START_PRICE_ID ?? process.env.STRIPE_RECEPTIONISTPLUS_ZAGON_PRICE_ID,
+    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_START_MONTHLY_PRICE_ID,
   },
   standard: {
     label: 'Standard',
     credits: 300,
     priceId: process.env.STRIPE_RECEPTIONISTPLUS_STANDARD_PRICE_ID,
+    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_STANDARD_MONTHLY_PRICE_ID,
   },
-  profi: {
-    label: 'Profi',
+  pro: {
+    label: 'Pro',
     credits: 750,
-    priceId: process.env.STRIPE_RECEPTIONISTPLUS_PROFI_PRICE_ID,
+    // Old one-off env name (Profi) kept as a fallback until it's renamed in Vercel.
+    priceId: process.env.STRIPE_RECEPTIONISTPLUS_PRO_PRICE_ID ?? process.env.STRIPE_RECEPTIONISTPLUS_PROFI_PRICE_ID,
+    monthlyPriceId: process.env.STRIPE_RECEPTIONISTPLUS_PRO_MONTHLY_PRICE_ID,
   },
 };
 
@@ -40,7 +53,19 @@ export const RECEPTIONISTPLUS_PACKS: Record<
 export function creditsForPriceId(priceId: string | null | undefined): number | null {
   if (!priceId) return null;
   for (const pack of Object.values(RECEPTIONISTPLUS_PACKS)) {
-    if (pack.priceId === priceId) return pack.credits;
+    if (pack.priceId === priceId || pack.monthlyPriceId === priceId) return pack.credits;
   }
   return null;
 }
+
+/** Monthly Stripe Price ID -> pack key (the owner can switch packs in the portal). */
+export function packForMonthlyPriceId(priceId: string | null | undefined): ReceptionistPlusPackKey | null {
+  if (!priceId) return null;
+  for (const [key, pack] of Object.entries(RECEPTIONISTPLUS_PACKS)) {
+    if (pack.monthlyPriceId === priceId) return key as ReceptionistPlusPackKey;
+  }
+  return null;
+}
+
+/** Subscription statuses that count as "has a monthly package". */
+export const ACTIVE_SUBSCRIPTION_STATUSES = ['active', 'trialing', 'past_due'];

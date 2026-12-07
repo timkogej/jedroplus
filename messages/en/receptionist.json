@@ -135,19 +135,35 @@
     "transactionsTitle": "Recent transactions",
     "noTransactions": "No transactions yet.",
     "packs": {
-      "zagon": "Starter",
+      "start": "Start",
       "standard": "Standard",
-      "profi": "Pro"
+      "pro": "Pro"
     },
     "tx": {
       "purchase": "Purchase {sign}{amount} credits",
       "deduction": "Call {sign}{amount} credits",
       "trial_grant": "Free trial {sign}{amount} credits",
       "adjustment": "Adjustment {sign}{amount} credits",
-      "other": "{type} {sign}{amount} credits"
+      "other": "{type} {sign}{amount} credits",
+      "subscription": "Monthly package {sign}{amount} credits"
     },
     "checkoutSuccess": "Payment successful. Credits will be added in a moment.",
-    "checkoutCanceled": "Payment was cancelled."
+    "checkoutCanceled": "Payment was cancelled.",
+    "monthlyTitle": "Monthly package",
+    "monthlyNote": "Minutes are added with every monthly payment. Unused minutes carry over. You can switch or cancel at any time.",
+    "perMonth": "{amount} minutes a month",
+    "pricePerMonth": "{price}/mo",
+    "topupTitle": "Buy extra minutes",
+    "topupNote": "One-off purchase if you run out of minutes this month.",
+    "alreadySubscribed": "You already have a monthly package.",
+    "portalError": "Couldn't open subscription management. Please try again.",
+    "subscription": {
+      "title": "Your monthly package",
+      "renewsOn": "Next payment {date}",
+      "endsOn": "Cancelled, active until {date}",
+      "pastDue": "Payment failed. Please update your card.",
+      "manage": "Manage subscription"
+    }
   },
   "notActivated": {
     "title": "ReceptionistPlus is not activated",
